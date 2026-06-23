@@ -1,0 +1,64 @@
+modules:
+  jira:issueContext:
+    - key: ux-estimation-panel
+      title: UX T-Shirt Sizing
+      label: UX T-Shirt Sizing
+      resource: main-resource
+      resolver:
+        function: panel-resolver
+  automation:actionProvider:
+    - key: ux-story-point-estimation-app-automation-action-provider-custom-ui
+      actions:
+        - automation-action-custom-ui
+  action:
+    - key: automation-action-custom-ui
+      name: Automation action
+      function: add-comment-to-issue
+      description: adds comment on an issue.
+      config:
+        resource: main-resource
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          description: The Jira issue key to post the estimation comment on. Use
+            {{issue.key}} to dynamically target the triggering issue.
+          required: true
+        comment:
+          title: Comment (auto-generated)
+          type: string
+          description: Auto-generated plain-text summary of the estimation. Set by the
+            estimation UI.
+          required: false
+        scores:
+          title: Scores (auto-generated)
+          type: string
+          description: JSON object of dimension scores set by the estimation UI. Used to
+            build the rich comment.
+          required: false
+      actionVerb: CREATE
+      resolver:
+        function: automation-resolver
+  function:
+    - key: add-comment-to-issue
+      handler: index.addComment
+    - key: automation-resolver
+      handler: index.handler
+    - key: panel-resolver
+      handler: index.panelHandler
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/118dd93b-accc-4f84-a83c-5ae8383f324b
+resources:
+  - key: main-resource
+    path: static/hello-world/build
+permissions:
+  scopes:
+    - write:jira-work
+    - read:jira-work
+  content:
+    styles:
+      - unsafe-inline
